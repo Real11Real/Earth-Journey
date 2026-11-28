@@ -1,5 +1,7 @@
 # Earth Journey
 
+**▶ Live site: [real11real.github.io/Earth-Journey](https://real11real.github.io/Earth-Journey/)**
+
 An interactive motion-graphic website that tells the life story of planet Earth — from the collapsing solar nebula 4.6 billion years ago to the Sun's white-dwarf ember about 8 billion years from now — following the mainstream scientific account.
 
 Built with **Three.js / WebGL** (custom GLSL shaders, bloom post-processing) and **GSAP** (timelines, easing, UI motion). No build step.
