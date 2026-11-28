@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Earth Journey</title>
+  <meta name="description" content="An interactive motion-graphic journey through Earth's life story — from the solar nebula 4.6 billion years ago to the Sun's final white dwarf — built with Three.js, WebGL and GSAP.">
+  <meta name="theme-color" content="#03050b">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='%23123a6b'/%3E%3Cpath d='M18 22c6-6 14-4 16 2s-6 8-2 14 10 2 12 8' stroke='%2379c27a' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="vendor/gsap/gsap.min.js"></script>
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <canvas id="globe" class="globe-canvas" aria-label="Interactive 3D globe showing Earth at the selected moment in time" role="img"></canvas>
+
+  <!-- Loader -->
+  <div class="loader" id="loader" role="status" aria-live="polite">
+    <div class="loader__orbit" aria-hidden="true"><span></span></div>
+    <p class="loader__text">Gathering stardust <span class="loader__pct" id="loader-pct">0%</span></p>
+  </div>
+
+  <!-- Intro -->
+  <section class="intro" id="intro" aria-labelledby="intro-title" hidden>
+    <p class="intro__kicker"><span class="intro__line"></span>A 12.6-billion-year story<span class="intro__line"></span></p>
+    <h1 class="intro__title" id="intro-title" aria-label="Earth">EARTH</h1>
+    <p class="intro__sub">From a cloud of stardust to the last glow of the Sun — the life of our planet, as science tells it.</p>
+    <div class="intro__actions">
+      <button class="btn btn--primary" id="begin" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+        Begin the journey
+      </button>
+      <button class="btn btn--ghost" id="explore" type="button">Explore freely</button>
+    </div>
+    <p class="intro__hint">Sound on for the full experience · Drag the globe to rotate · Click any era to step inside it</p>
+  </section>
+
+  <!-- Heads-up display -->
+  <div class="hud" id="hud" hidden>
+    <header class="topbar">
+      <a class="brand" href="#" id="brand" aria-label="Earth Journey — back to the start">
+        <span class="brand__mark" aria-hidden="true"></span>
+        <span class="brand__name">EARTH</span>
+        <span class="brand__tag">a journey through deep time</span>
+      </a>
+      <div class="topbar__actions">
+        <button class="icon-btn" id="sound-btn" type="button" aria-pressed="true" aria-label="Sound on" title="Sound (M)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-speaker" d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="i-wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"/><path class="i-mute" d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </button>
+        <button class="icon-btn" id="about-btn" type="button" aria-label="About the science" title="About the science">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M12 11v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.2" fill="currentColor"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <aside class="vitals" aria-label="Planet vital signs at this moment">
+      <h2 class="vitals__title">Planet vitals</h2>
+      <dl class="vitals__list">
+        <div class="vital"><dt>Length of day</dt><dd id="v-day">—</dd></div>
+        <div class="vital"><dt>Oxygen in air</dt><dd id="v-o2">—</dd></div>
+        <div class="vital"><dt>Avg. surface temp.</dt><dd id="v-temp">—</dd></div>
+        <div class="vital"><dt>Sun’s brightness</dt><dd id="v-sun">—</dd></div>
+        <div class="vital"><dt>Moon’s distance</dt><dd id="v-moon">—</dd></div>
+        <div class="vital vital--life"><dt>Life</dt><dd id="v-life">—</dd></div>
+      </dl>
+      <p class="vitals__note">≈ best estimates; early and future values are uncertain.</p>
+    </aside>
+
+    <section class="stagecard" aria-live="polite">
+      <p class="stagecard__eyebrow"><span class="stagecard__index" id="sc-index">01</span><span id="sc-eyebrow">Before Earth</span></p>
+      <h2 class="stagecard__title" id="sc-title">The Solar Nebula</h2>
+      <p class="stagecard__when" id="sc-when">4.6 billion years ago</p>
+      <p class="stagecard__caption" id="sc-caption"></p>
+      <button class="btn btn--step" id="step-in" type="button">
+        <span>Step into this era</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </section>
+
+    <nav class="timeline" aria-label="Timeline of Earth's history">
+      <div class="timeline__head">
+        <div class="timeline__controls">
+          <button class="play-btn" id="play-btn" type="button" aria-label="Play the journey" title="Play / pause (Space)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z" fill="currentColor"/><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>
+          </button>
+          <div class="speed" role="group" aria-label="Journey speed">
+            <button type="button" data-speed="0.5">0.5×</button>
+            <button type="button" data-speed="1" class="is-on">1×</button>
+            <button type="button" data-speed="2">2×</button>
+          </div>
+        </div>
+        <p class="timeline__clock"><span class="timeline__clock-label">Now showing</span> <span id="clock">4.6 billion years ago</span></p>
+      </div>
+      <div class="timeline__scroller" id="tl-scroller">
+        <div class="timeline__track" id="tl-track">
+          <div class="timeline__bands" id="tl-bands" aria-hidden="true"></div>
+          <div class="timeline__rail" aria-hidden="true"><div class="timeline__fill" id="tl-fill"></div></div>
+          <div class="timeline__markers" id="tl-markers"></div>
+          <div class="timeline__playhead" id="tl-playhead" aria-hidden="true"><span></span></div>
+          <div class="timeline__tip" id="tl-tip" aria-hidden="true"><strong></strong><em></em></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Era scene: the nature of each period, animated -->
+  <section class="era" id="era" aria-labelledby="era-title" hidden>
+    <canvas class="era__canvas" id="era-canvas" aria-hidden="true"></canvas>
+    <svg class="era__svg" id="era-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+    <div class="era__shade" aria-hidden="true"></div>
+    <header class="era__top">
+      <button class="btn btn--back" id="era-close" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6m5-5-5 5 5 5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Back to the globe
+      </button>
+      <p class="era__count"><span id="era-index">01</span> / <span id="era-total">28</span></p>
+    </header>
+    <div class="era__headline">
+      <p class="era__eyebrow" id="era-eyebrow"></p>
+      <h2 class="era__title" id="era-title"></h2>
+      <p class="era__when" id="era-when"></p>
+    </div>
+    <article class="era__panel" id="era-panel" tabindex="-1">
+      <p class="era__lead" id="era-lead"></p>
+      <h3 class="era__h">What was happening</h3>
+      <ul class="era__facts" id="era-facts"></ul>
+      <h3 class="era__h">Planet vitals</h3>
+      <dl class="era__vitals" id="era-vitals"></dl>
+      <div class="era__evidence">
+        <h3 class="era__h">How we know</h3>
+        <p id="era-evidence"></p>
+      </div>
+      <p class="era__confidence" id="era-confidence" hidden></p>
+    </article>
+    <nav class="era__nav" aria-label="Previous and next era">
+      <button class="era__arrow" id="era-prev" type="button"><span aria-hidden="true">←</span><span class="era__arrow-label" id="era-prev-label"></span></button>
+      <button class="era__arrow era__arrow--next" id="era-next" type="button"><span class="era__arrow-label" id="era-next-label"></span><span aria-hidden="true">→</span></button>
+    </nav>
+  </section>
+
+  <!-- About the science -->
+  <dialog class="about" id="about" aria-labelledby="about-title">
+    <form method="dialog" class="about__close-form"><button class="icon-btn about__close" aria-label="Close" value="close">✕</button></form>
+    <h2 id="about-title">About the science</h2>
+    <p>This journey follows the mainstream scientific account of Earth’s history and its likely future. Dates for the past come from radiometric dating of rocks, minerals and meteorites, and follow the International Commission on Stratigraphy’s geologic time scale. The future is based on models of plate motion, the long-term carbon cycle and the evolution of Sun-like stars.</p>
+    <p>Some chapters are well established (the age of Earth, the Chicxulub impact, the Sun becoming a red giant). Others are active research with real uncertainty (the Moon-forming impact details, the Late Heavy Bombardment, how life began, early temperatures, and exactly when the oceans will be lost). Where that matters, the era page says so.</p>
+    <h3>How to explore</h3>
+    <ul>
+      <li><strong>Play</strong> the journey to watch the globe change from the solar nebula to the white dwarf.</li>
+      <li><strong>Drag</strong> along the timeline to scrub through time; drag the globe to rotate it; scroll to zoom.</li>
+      <li><strong>Click</strong> any era marker, the globe, or “Step into this era” to see an animated scene of what the world was like.</li>
+      <li>Keyboard: <kbd>Space</kbd> play/pause · <kbd>←</kbd>/<kbd>→</kbd> previous/next era · <kbd>Enter</kbd> step in · <kbd>Esc</kbd> back · <kbd>M</kbd> sound.</li>
+    </ul>
+    <h3>Credits</h3>
+    <p>Continent outlines: Natural Earth (public domain). Built with Three.js and GSAP. Continental drift uses a simplified plate reconstruction; era scenes are artistic impressions based on fossil and geological evidence.</p>
+  </dialog>
+
+  <div class="fallback" id="fallback" hidden>
+    <h1>EARTH</h1>
+    <p>This experience needs WebGL, which isn’t available in this browser. Try a recent version of Chrome, Edge, Firefox or Safari with hardware acceleration turned on.</p>
+  </div>
+  <noscript><div class="fallback"><h1>EARTH</h1><p>This interactive journey needs JavaScript enabled.</p></div></noscript>
+</body>
+</html>

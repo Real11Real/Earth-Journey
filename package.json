@@ -1,0 +1,20 @@
+{
+  "name": "earth-journey",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An interactive WebGL motion-graphic journey through the 12-billion-year life story of planet Earth.",
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "build:maps": "node tools/build-earth-maps.mjs",
+    "vendor": "node tools/vendor.mjs",
+    "test": "node tests/e2e.mjs"
+  },
+  "devDependencies": {
+    "gsap": "3.12.5",
+    "three": "0.170.0",
+    "topojson-client": "3.1.0",
+    "world-atlas": "2.0.2"
+  },
+  "license": "MIT"
+}

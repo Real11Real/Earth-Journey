@@ -1,0 +1,52 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000">
+<canvas id="c" width="1024" height="512"></canvas>
+<script type="module">
+import { inverseMatrices, PLATES } from '../js/globe/plates.js';
+const f = Number(new URLSearchParams(location.search).get('f') ?? 1);
+const img = new Image(); img.src = '../assets/earth-plates.png';
+await img.decode();
+const W = img.width, H = img.height;
+const src = document.createElement('canvas'); src.width = W; src.height = H;
+const sctx = src.getContext('2d'); sctx.drawImage(img, 0, 0);
+const S = sctx.getImageData(0, 0, W, H).data;
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+const out = ctx.createImageData(1024, 512);
+for (let i = 3; i < out.data.length; i += 4) out.data[i] = 255;
+const mats = inverseMatrices(f);
+const pal = [[230,150,60],[90,200,90],[70,140,240],[200,80,80],[240,220,60],[180,90,220],[230,230,240],[60,210,210],[250,120,170],[140,140,140]];
+const ortho = (new URLSearchParams(location.search).get('o') || '').split(',').map(Number);
+function orthoDir(x, y, lat0, lon0) { // two 512px discs side by side
+  const cx = x < 512 ? 256 : 768, sx = (x - cx) / 250, sy = -(y - 256) / 250;
+  const r2 = sx * sx + sy * sy; if (r2 > 1) return null;
+  const sz = Math.sqrt(1 - r2);
+  const la = lat0 * Math.PI / 180, lo = lon0 * Math.PI / 180;
+  // basis: forward = dir(lat0,lon0), east, north
+  const f = [Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo)];
+  const e = [Math.cos(lo), 0, -Math.sin(lo)];
+  const n = [-Math.sin(la) * Math.sin(lo), Math.cos(la), -Math.sin(la) * Math.cos(lo)];
+  return [f[0]*sz + e[0]*sx + n[0]*sy, f[1]*sz + e[1]*sx + n[1]*sy, f[2]*sz + e[2]*sx + n[2]*sy];
+}
+for (let y = 0; y < 512; y++) for (let x = 0; x < 1024; x++) {
+  let p;
+  if (ortho.length === 4) { p = x < 512 ? orthoDir(x, y, ortho[0], ortho[1]) : orthoDir(x, y, ortho[2], ortho[3]); if (!p) continue; }
+  else { const lat = (0.5 - (y + 0.5) / 512) * Math.PI, lon = ((x + 0.5) / 1024 - 0.5) * 2 * Math.PI;
+  p = [Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)]; }
+  let col = [12, 22, 44];
+  for (let i = 0; i < 10; i++) {
+    const m = mats[i];
+    const q = [m[0]*p[0]+m[3]*p[1]+m[6]*p[2], m[1]*p[0]+m[4]*p[1]+m[7]*p[2], m[2]*p[0]+m[5]*p[1]+m[8]*p[2]];
+    const qlat = Math.asin(Math.max(-1, Math.min(1, q[1]))), qlon = Math.atan2(q[0], q[2]);
+    const u = qlon / (2 * Math.PI) + 0.5, v = 0.5 - qlat / Math.PI;
+    const ix = Math.min(W - 1, Math.floor(u * W)), iy = Math.min(H - 1, Math.floor(v * H));
+    const k = (iy * W + ix) * 4;
+    const id = Math.round(S[k + 2] / 20) - 1;
+    if (id === i && S[k] > 127) { col = pal[i]; break; }
+  }
+  const o = (y * 1024 + x) * 4; out.data[o] = col[0]; out.data[o+1] = col[1]; out.data[o+2] = col[2]; out.data[o+3] = 255;
+}
+ctx.putImageData(out, 0, 0);
+ctx.strokeStyle = 'rgba(255,255,255,.15)';
+if (ortho.length !== 4) for (let i = 1; i < 12; i++) { ctx.beginPath(); ctx.moveTo(i * 1024 / 12, 0); ctx.lineTo(i * 1024 / 12, 512); ctx.stroke(); }
+if (ortho.length !== 4) for (let i = 1; i < 6; i++) { ctx.beginPath(); ctx.moveTo(0, i * 512 / 6); ctx.lineTo(1024, i * 512 / 6); ctx.stroke(); }
+document.title = 'done';
+</script>
