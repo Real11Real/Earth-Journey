@@ -494,8 +494,8 @@ export const STAGES = [
     vitals: { day: null, o2: 0, temp: 2000, sun: 270000, moon: null },
     vitalsText: { day: 'Unknown', moon: 'Lost?' },
     globe: g({ real: 0, seed: 16.5, superc: 0.2, water: 0, veg: 0, desert: 1, rock: '#3a2018', lava: 0.85, crust: 0.6, glow: 1, char: 0.8,
-      ice: 0, clouds: 0, atmoAmt: 0.35, atmo: '#ff5020', moon: 0.0, moonKm: 560000, sunColor: '#ff5a2a', sunScale: 46, sunPower: 1.6,
-      camDist: 7.5, camElev: 4, camAzim: 150, andromeda: 0.4, spin: 0.4 }),
+      ice: 0, clouds: 0, atmoAmt: 0.35, atmo: '#ff5020', moon: 0.0, moonKm: 560000, sunColor: '#ff5a2a', sunScale: 56, sunPower: 1.6,
+      camDist: 7.5, camElev: 3, camAzim: 121, andromeda: 0.4, spin: 0.4 }),
   },
   {
     id: 'stardust', name: 'Return to Stardust', eyebrow: 'The Far Future', t: 8.0e9,

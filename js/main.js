@@ -328,7 +328,8 @@ function buildTimeline() {
     b.style.left = `${(i / (N - 1)) * 100}%`;
     b.style.setProperty('--c', eon.color);
     b.setAttribute('aria-label', `${s.name}, ${s.when}. Open this era.`);
-    b.addEventListener('click', (e) => { e.stopPropagation(); if (!dragMoved) openEra(i); });
+    // keyboard activation (Enter/Space); pointer clicks are resolved in the track's pointerup
+    b.addEventListener('click', (e) => { e.stopPropagation(); if (e.detail === 0) openEra(i); });
     b.addEventListener('pointerenter', () => showTip(i));
     b.addEventListener('pointerleave', hideTip);
     b.addEventListener('focus', () => showTip(i));
@@ -348,7 +349,7 @@ function showTip(i) {
 function hideTip() { tip.classList.remove('is-on'); }
 
 function bindScrub() {
-  let down = false, sx = 0;
+  let down = false, sx = 0, downMarker = -1;
   const uFromX = (clientX) => {
     const r = track.getBoundingClientRect();
     return clamp((clientX - r.left) / r.width, 0, 1) * (N - 1);
@@ -357,6 +358,7 @@ function bindScrub() {
   track.addEventListener('pointerdown', (e) => {
     if (state.mode !== 'globe') return;
     down = true; dragMoved = false; sx = e.clientX;
+    downMarker = markers.indexOf(e.target.closest('.marker'));
     state.scrubbing = true;
     stopJourney(); stopTravel();
     track.setPointerCapture(e.pointerId);
@@ -369,10 +371,11 @@ function bindScrub() {
   const up = (e) => {
     if (!down) return;
     down = false; state.scrubbing = false;
-    if (!dragMoved && !e.target.closest('.marker')) {
-      // click on the rail: travel to the nearest era
-      travelTo(Math.round(uFromX(e.clientX)));
-    } else if (dragMoved) {
+    if (!dragMoved) {
+      // pointer capture routes the click to the track, so resolve marker clicks here
+      if (downMarker >= 0) openEra(downMarker);
+      else travelTo(Math.round(uFromX(e.clientX)));
+    } else {
       // settle on the nearest era so the card and globe match
       gsap.to(state, { u: Math.round(uFromX(e.clientX)), duration: 0.6, ease: 'power2.out', overwrite: true });
     }

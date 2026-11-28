@@ -20,7 +20,7 @@ function mixHex(a, b, t) {
 
 // ── figure factory: kind → [markup builder, default animation]
 const Q = {
-  sauropod: { L: 130, H: 52, legH: 58, legW: 13, frontW: 1.1, neck: { len: 120, ang: -62, w0: 22, w1: 9 }, head: { rx: 10, ry: 6, snout: 6 }, tail: { len: 125, ang: -8, w: 18 } },
+  sauropod: { L: 140, H: 60, legH: 46, legW: 17, frontW: 1.05, neck: { len: 118, ang: -58, w0: 28, w1: 10 }, head: { rx: 11, ry: 6.5, snout: 7 }, tail: { len: 140, ang: -6, w: 24 }, hump: { x: 0.1, rx: 0.32, ry: 0.42 } },
   mammoth: { L: 92, H: 62, legH: 40, legW: 15, neck: { len: 14, ang: -20, w0: 34, w1: 30 }, head: { rx: 18, ry: 20, rot: -10 }, hump: { x: 0.22, rx: 0.3, ry: 0.5 }, tail: { len: 20, ang: -60, w: 4 }, extras: ['trunk', 'tusks', 'fur'] },
   horse: { L: 64, H: 26, legH: 44, legW: 6, neck: { len: 38, ang: -52, w0: 16, w1: 10 }, head: { rx: 12, ry: 5.5, rot: 40 }, tail: { len: 30, ang: -65, w: 7 } },
   triceratops: { L: 92, H: 42, legH: 30, legW: 14, neck: { len: 16, ang: 10, w0: 24, w1: 22 }, head: { rx: 22, ry: 13, rot: 10, snout: 10, snoutDrop: 4 }, tail: { len: 60, ang: -10, w: 16 }, extras: ['frill'] },
@@ -360,7 +360,7 @@ export class Era {
     const across = (dur, range, extra = {}) => {
       const [x0, x1] = range;
       const t = T(gsap.fromTo(outer, { x: x0 - it.x }, { x: x1 - it.x, duration: dur, ease: 'none', repeat: -1, ...extra }));
-      t.progress(it.herd || it.school || it.flock ? Math.min(0.98, 0.25 + (it.idx || 0) * 0.035 + r() * 0.02) : r() * 0.8);
+      t.progress(it.start ?? (it.herd || it.school || it.flock ? Math.min(0.98, 0.25 + (it.idx || 0) * 0.035 + r() * 0.02) : r() * 0.8));
       return t;
     };
     switch (anim) {
@@ -401,7 +401,7 @@ export class Era {
         const wings = inner.querySelectorAll('.wings');
         if (wings.length) {
           const fast = it.k === 'dragonfly';
-          T(gsap.fromTo(wings, { scaleY: fast ? 0.7 : 1 }, { scaleY: fast ? 1.1 : -0.45, transformOrigin: '50% 60%', duration: fast ? 0.06 : it.k === 'pterosaur' ? 0.6 : 0.24, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: -r() }));
+          T(gsap.fromTo(wings, { scaleY: fast ? 1 : 1 }, { scaleY: fast ? -0.5 : -0.45, transformOrigin: fast ? '50% 100%' : '50% 60%', duration: fast ? 0.07 : it.k === 'pterosaur' ? 0.6 : 0.24, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: -r() }));
         }
         const blink = inner.querySelectorAll('.blink');
         if (blink.length) T(gsap.to(blink, { opacity: 0.1, duration: 0.5, repeat: -1, yoyo: true, ease: 'steps(1)' }));

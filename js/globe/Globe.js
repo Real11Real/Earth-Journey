@@ -478,7 +478,7 @@ export class Globe {
     this.camera.aspect = w / h;
     this.camera.fov = w / h < 0.8 ? 54 : 38;
     // frame the planet a little above centre, clear of the stage card and timeline
-    this.camera.setViewOffset(w, h, 0, h * (w / h < 0.8 ? -0.02 : 0.045), w, h);
+    this.camera.setViewOffset(w, h, 0, h * (w / h < 0.8 ? 0.11 : 0.045), w, h);
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
     this.composer.setSize(w, h);
@@ -552,7 +552,7 @@ export class Globe {
     if (this.events.theia) this.events.theia.kill();
     const th = this.theia, du = this.debrisUniforms;
     const hit = new THREE.Vector3(-0.72, 0.42, 0.55).normalize();
-    const start = new THREE.Vector3(-9, 2.6, -3.5);
+    const start = new THREE.Vector3(-4.6, 2.4, 0.6);
     const contact = hit.clone().multiplyScalar(1.35);
     const st = { k: 0 };
     th.visible = true; th.scale.setScalar(1); th.position.copy(start);
@@ -564,7 +564,7 @@ export class Globe {
       k: 1, duration: 3.2, ease: 'power2.in',
       onUpdate: () => {
         const p = start.clone().lerp(contact, st.k);
-        p.y += Math.sin(st.k * Math.PI) * 0.8;
+        p.y += Math.sin(st.k * Math.PI) * 0.35;
         th.position.copy(p);
         this.theiaUniforms.uHeat.value = 0.15 + st.k * st.k * 0.8;
       },

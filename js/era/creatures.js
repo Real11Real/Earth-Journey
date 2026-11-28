@@ -120,9 +120,9 @@ export function pterosaur() {
 }
 
 export function dragonfly() {
-  return `<rect x="-34" y="-1.4" width="50" height="2.8" rx="1.4"/><circle cx="19" cy="0" r="3.6"/><ellipse cx="9" cy="0" rx="6" ry="3"/>
-    <g class="wings" opacity="0.75"><ellipse cx="6" cy="-14" rx="5" ry="15" transform="rotate(-12 6 -1)"/><ellipse cx="6" cy="14" rx="5" ry="15" transform="rotate(12 6 1)"/>
-    <ellipse cx="-2" cy="-14" rx="4.5" ry="14" transform="rotate(14 -2 -1)"/><ellipse cx="-2" cy="14" rx="4.5" ry="14" transform="rotate(-14 -2 1)"/></g>`;
+  // side view: long abdomen, two pairs of glassy wings raised above the thorax
+  return `<g class="wings" opacity="0.6" fill="var(--wing, rgba(220,235,225,.55))"><ellipse cx="8" cy="-15" rx="4.2" ry="16" transform="rotate(-18 8 -2)"/><ellipse cx="-1" cy="-14" rx="3.8" ry="15" transform="rotate(16 -1 -2)"/></g>
+    <rect x="-36" y="-1.6" width="50" height="3.2" rx="1.6"/><ellipse cx="9" cy="0" rx="7" ry="3.4"/><circle cx="18" cy="-0.5" r="3.6"/>`;
 }
 
 export function trilobite() {
@@ -243,13 +243,16 @@ export function snowPine(h = 150, r) {
 }
 
 export function araucaria(h = 200, r) {
-  let s = `<rect x="-3.5" y="${-h}" width="7" height="${h}"/>`;
-  for (let i = 0; i < 7; i++) {
-    const y = -h + i * h * 0.06;
-    const w = 26 + i * 9 + r() * 8;
-    s += `<path d="M0 ${f(y)} Q${f(-w * 0.6)} ${f(y - 8)} ${f(-w)} ${f(y + 6)} M0 ${f(y)} Q${f(w * 0.6)} ${f(y - 8)} ${f(w)} ${f(y + 6)}" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  let s = `<path d="M-4.5 0 L-2.5 ${-h * 0.9} L2.5 ${-h * 0.9} L4.5 0 Z"/>`;
+  for (let i = 0; i < 4; i++) {
+    const y = -h * 0.55 - i * h * 0.08, dir = i % 2 ? 1 : -1, len = 16 + r() * 14;
+    s += taper(0, y, dir * len, y - 14, 3.2, 1.4) + `<ellipse cx="${f(dir * len)}" cy="${f(y - 16)}" rx="9" ry="5"/>`;
   }
-  return `<g class="sway">${s}<ellipse cx="0" cy="${f(-h * 0.86)}" rx="${f(h * 0.2)}" ry="${f(h * 0.1)}"/></g>`;
+  for (let i = 0; i < 7; i++) {
+    const t = i / 6;
+    s += `<ellipse cx="${f((t - 0.5) * h * 0.5 + (r() - 0.5) * 6)}" cy="${f(-h * 0.88 - Math.sin(t * Math.PI) * h * 0.09)}" rx="${f(h * 0.1)}" ry="${f(h * 0.055)}"/>`;
+  }
+  return `<g class="sway">${s}</g>`;
 }
 
 export function palm(h = 170, r) {
@@ -271,7 +274,7 @@ export function treeFern(h = 120, r) {
     const a = -Math.PI + (i / 8) * Math.PI;
     const len = 46 + r() * 20;
     const ex = Math.cos(a) * len, ey = -h + Math.sin(a) * len * 0.4 + len * 0.55;
-    s += `<path d="M0 ${-h} Q${f(Math.cos(a) * len * 0.55)} ${f(-h + Math.sin(a) * len * 0.7 - 12)} ${f(ex)} ${f(ey)}" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="1.5 1.2"/>`;
+    s += `<path d="M0 ${-h} Q${f(Math.cos(a) * len * 0.55)} ${f(-h + Math.sin(a) * len * 0.7 - 12)} ${f(ex)} ${f(ey)}" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>`;
   }
   return `<g class="sway">${s}</g>`;
 }

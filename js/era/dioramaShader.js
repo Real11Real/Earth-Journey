@@ -535,7 +535,7 @@ void main() {
   c += uFlash * vec3(1.0, 0.9, 0.75);
   vec2 sc = frag / uRes - 0.5;
   c *= 1.0 - dot(sc, sc) * uVig * 1.2;
-  c += (hash12(frag + fract(uTime * 13.0) * 100.0) - 0.5) * 0.03;
+  c += (hash12(frag + fract(uTime * 13.0) * 100.0) - 0.5) * 0.016;
   // filmic curve
   c = max(c, 0.0);
   c = (c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14);
